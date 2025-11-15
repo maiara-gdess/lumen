@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Lumen</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Barra lateral -->
+    <div class="sidebar">
+        <h1>Lumen</h1>
+        <button onclick="window.history.back()">← Voltar</button>
+    </div>
+
+    <!-- Área principal -->
+    <div class="main">
+        <div class="cards">
+
+            <div class="card">
+                <h2>Acessos por Dia da Semana</h2>
+                <canvas id="acessosChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Reconhecimentos por Dia</h2>
+                <canvas id="reconhecimentosChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Tempo Médio de Uso Diário</h2>
+                <canvas id="tempoChart"></canvas>
+            </div>
+
+            <div class="card kpi">
+                <h2>Total de Reconhecimentos</h2>
+                <div class="kpi-number">{{ total_reconhecimentos }}</div>
+            </div>
+
+            <div class="card">
+                <h2>Tipos de Objetos Reconhecidos</h2>
+                <canvas id="objetosChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Desempenho da IA</h2>
+                <canvas id="desempenhoChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+   // Dados vindos do Python (Flask → Jinja)
+const acessos_semana = JSON.parse('{{ acessos_semana | tojson | safe }}');
+const reconhecimentos_dia = JSON.parse('{{ reconhecimentos_dia | tojson | safe }}');
+const tempo_uso = JSON.parse('{{ tempo_uso | tojson | safe }}');
+const objetos = JSON.parse('{{ objetos | tojson | safe }}');
+const acertos = Number('{{ acertos }}');
+const erros = Number('{{ erros }}');
+
+
+    // --- Gráficos ---
+    new Chart(document.getElementById("acessosChart"), {
+        type: "bar",
+        data: {
+            labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
+            datasets: [{
+                data: acessos_semana,
+                backgroundColor: "#c04c71",
+                borderRadius: 10
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true }, x: { ticks: { color: "#601e1e" } } }
+        }
+    });
+
+    new Chart(document.getElementById("reconhecimentosChart"), {
+        type: "bar",
+        data: {
+            labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
+            datasets: [{
+                data: reconhecimentos_dia,
+                backgroundColor: "#e56a54",
+                borderRadius: 10
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true }, x: { ticks: { color: "#601e1e" } } }
+        }
+    });
+
+    new Chart(document.getElementById("tempoChart"), {
+        type: "bar",
+        data: {
+            labels: ["1-5 min", "5-10 min", "10-20 min", "20+ min"],
+            datasets: [{
+                data: tempo_uso,
+                backgroundColor: "#8c3a2f",
+                borderRadius: 10
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: { y: { ticks: { color: "#601e1e" } }, x: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById("objetosChart"), {
+        type: "doughnut",
+        data: {
+            labels: Object.keys(objetos),
+            datasets: [{
+                data: Object.values(objetos),
+                backgroundColor: ["#c04c71", "#e56a54", "#8c3a2f", "#f7e3d3", "#601e1e"]
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: "#601e1e" } } } }
+    });
+
+    new Chart(document.getElementById("desempenhoChart"), {
+        type: "pie",
+        data: {
+            labels: ["Acertos", "Erros"],
+            datasets: [{
+                data: [acertos, erros],
+                backgroundColor: ["#c04c71", "#e56a54"]
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: "#601e1e" } } } }
+    });
+</script>
+
+</body>
+</html>

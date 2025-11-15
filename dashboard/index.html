@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Utilização - Lumen</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Importa Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <button class="btn-voltar">← VOLTAR</button>
+    </aside>
+
+    <main class="conteudo">
+        <header>
+            <h1><span class="logo">Lumen</span></h1>
+            <h2>RELATÓRIO DE UTILIZAÇÃO</h2>
+        </header>
+
+        <section class="graficos-superiores">
+            <div class="grafico">
+                <canvas id="totalObjetos"></canvas>
+                <p>Total de objetos identificados</p>
+            </div>
+
+            <div class="grafico">
+                <canvas id="objetosMaisIdentificados"></canvas>
+                <p>Objetos mais identificados</p>
+            </div>
+
+            <div class="grafico">
+                <canvas id="taxaAcertos"></canvas>
+                <p>Taxa de acertos e erros do reconhecimento</p>
+            </div>
+        </section>
+
+        <section class="graficos-inferiores">
+            <div class="grafico">
+                <canvas id="reconhecimentosPorDia"></canvas>
+                <p>Número de reconhecimentos realizados por dia</p>
+            </div>
+
+            <div class="grafico">
+                <canvas id="tempoMedio"></canvas>
+                <p>Tempo médio diário</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // === GRÁFICO 1: Total de objetos identificados ===
+        const totalObjetosCtx = document.getElementById('totalObjetos');
+        new Chart(totalObjetosCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Itens'],
+                datasets: [{
+                    data: [2300],
+                    backgroundColor: ['#7D1D2B'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '80%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false },
+                    beforeDraw: function (chart) {
+                        const { width } = chart;
+                        const ctx = chart.ctx;
+                        ctx.restore();
+                        ctx.font = 'bold 20px Poppins';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = '#7D1D2B';
+                        const text = '2300';
+                        const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                        const textY = chart.chartArea.height / 2;
+                        ctx.fillText(text, textX, textY);
+                        ctx.save();
+                    }
+                }
+            }
+        });
+
+        // === GRÁFICO 2: Objetos mais identificados ===
+        new Chart(document.getElementById('objetosMaisIdentificados'), {
+            type: 'pie',
+            data: {
+                labels: ['Garrafa', 'TV', 'Celular'],
+                datasets: [{
+                    data: [62.5, 25, 12.5],
+                    backgroundColor: ['#C94F6D', '#F09E8F', '#7D1D2B'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#3B0A0A' } }
+                }
+            }
+        });
+
+        // === GRÁFICO 3: Taxa de acertos e erros ===
+        new Chart(document.getElementById('taxaAcertos'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Acertos', 'Erros'],
+                datasets: [{
+                    data: [95, 5],
+                    backgroundColor: ['#C94F6D', '#F5B7B1'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#3B0A0A' }
+                    }
+                }
+            }
+        });
+
+        // === GRÁFICO 4: Reconhecimentos por dia ===
+        new Chart(document.getElementById('reconhecimentosPorDia'), {
+            type: 'bar',
+            data: {
+                labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'Reconhecimentos',
+                    data: [10, 15, 20, 22, 25, 27, 30],
+                    backgroundColor: '#C94F6D'
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { ticks: { color: '#3B0A0A' } },
+                    y: { ticks: { color: '#3B0A0A', stepSize: 5 } }
+                }
+            }
+        });
+
+        // === GRÁFICO 5: Tempo médio diário ===
+        new Chart(document.getElementById('tempoMedio'), {
+            type: 'bar',
+            data: {
+                labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'Horas diárias',
+                    data: [4, 9, 6, 10, 5, 7, 8],
+                    backgroundColor: '#E07B7B'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { ticks: { color: '#3B0A0A' } },
+                    y: { ticks: { color: '#3B0A0A' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
